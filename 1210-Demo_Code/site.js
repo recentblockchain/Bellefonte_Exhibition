@@ -318,6 +318,7 @@ function initExhibition() {
     informationStartedAt = null;
     if (informationRemaining === 0) {
       informationExpired = true;
+      pointerOverStage = false;
       renderOverlays();
     }
   }
@@ -477,6 +478,11 @@ function initExhibition() {
 
   stage.addEventListener("pointerenter", (event) => {
     if (event.pointerType === "touch") return;
+    pointerOverStage = true;
+    renderOverlays();
+  });
+  stage.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch" || pointerOverStage) return;
     pointerOverStage = true;
     renderOverlays();
   });
