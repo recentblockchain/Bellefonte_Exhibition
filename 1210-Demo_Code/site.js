@@ -266,6 +266,11 @@ function initExhibition() {
   if (!video || !playlist) return;
 
   const items = exhibitionAll;
+  const information = [
+    document.querySelector(".exhibit__meta"),
+    document.querySelector(".exhibit__caption"),
+    mapping,
+  ];
   let index = 0;
   let selectionVersion = 0;
   let sourceFailed = false;
@@ -274,6 +279,12 @@ function initExhibition() {
   function updateTimer() {
     const duration = Number.isFinite(video.duration) ? video.duration : minimumDuration;
     timer.textContent = `${mmss(video.currentTime)} / ${mmss(duration)}`;
+  }
+
+  function updateInformation() {
+    information.forEach((element) => {
+      element.hidden = video.currentTime >= 20;
+    });
   }
 
   function play() {
@@ -332,7 +343,9 @@ function initExhibition() {
       status.textContent = "This browser could not load the video. Open this page in Microsoft Edge or Chrome.";
     });
     video.load();
-    mapping.hidden = false;
+    information.forEach((element) => {
+      element.hidden = false;
+    });
     title.textContent = it.title;
     sub.textContent = it.subtitle;
     series.textContent = it.series;
@@ -383,7 +396,11 @@ function initExhibition() {
       status.textContent = "This artwork must be at least five minutes long to play in the exhibition.";
     }
   });
-  video.addEventListener("timeupdate", updateTimer);
+  video.addEventListener("timeupdate", () => {
+    updateTimer();
+    updateInformation();
+  });
+  video.addEventListener("seeked", updateInformation);
   video.addEventListener("play", () => {
     toggleBtn.textContent = "Ⅱ";
     toggleBtn.setAttribute("aria-label", "Pause artwork");
