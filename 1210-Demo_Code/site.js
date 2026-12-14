@@ -268,35 +268,47 @@ function initExhibition() {
   const stage = document.querySelector(".exhibit__stage");
   const controls = document.querySelector(".exhibit__controls");
   const items = exhibitionAll;
-  const meta = document.querySelector(".exhibit__meta");
-  const information = [document.querySelector(".exhibit__caption"), mapping];
+  const information = [document.querySelector(".exhibit__meta"), document.querySelector(".exhibit__caption"), mapping];
   let index = 0;
   let selectionVersion = 0;
   let sourceFailed = false;
-  let controlsTimeout;
   let informationTimeout;
   let informationStartedAt = null;
   let informationRemaining = 10000;
+  let informationExpired = false;
+  let pointerOverStage = false;
+  let touchVisible = false;
+  let statusError = false;
   let replayPending = false;
   const minimumDuration = 300;
-  const controlsDuration = 15;
 
   function updateTimer() {
     const duration = Number.isFinite(video.duration) ? video.duration : minimumDuration;
     timer.textContent = `${mmss(video.currentTime)} / ${mmss(duration)}`;
   }
 
-  function updateInformation() {
-    meta.hidden = video.currentTime >= controlsDuration;
+  function renderOverlays() {
+    const hide = informationExpired && !pointerOverStage && !touchVisible && !stage.querySelector(":focus-visible");
+    information.forEach((element) => {
+      element.hidden = hide;
+    });
+    controls.classList.toggle("is-hidden", hide);
+    status.hidden = hide && !statusError;
+  }
+
+  function setStatus(message, isError = false) {
+    status.textContent = message;
+    statusError = isError;
+    renderOverlays();
   }
 
   function resetInformation() {
     clearTimeout(informationTimeout);
     informationStartedAt = null;
     informationRemaining = 10000;
-    information.forEach((element) => {
-      element.hidden = false;
-    });
+    informationExpired = false;
+    touchVisible = false;
+    renderOverlays();
   }
 
   function stopInformationTimer() {
@@ -305,9 +317,8 @@ function initExhibition() {
     informationRemaining = Math.max(0, informationRemaining - (performance.now() - informationStartedAt));
     informationStartedAt = null;
     if (informationRemaining === 0) {
-      information.forEach((element) => {
-        element.hidden = true;
-      });
+      informationExpired = true;
+      renderOverlays();
     }
   }
 
@@ -320,30 +331,20 @@ function initExhibition() {
     }, informationRemaining);
   }
 
-  function showControls() {
-    controls.classList.remove("is-hidden");
-    clearTimeout(controlsTimeout);
-    if (!video.paused) {
-      controlsTimeout = setTimeout(() => {
-        if (!controls.querySelector(":focus-visible")) controls.classList.add("is-hidden");
-      }, controlsDuration * 1000);
-    }
-  }
-
   function play() {
     if (sourceFailed) {
-      status.textContent = "This browser could not load the video. Open this page in Microsoft Edge or Chrome.";
+      setStatus("This browser could not load the video. Open this page in Microsoft Edge or Chrome.", true);
       return;
     }
     if (Number.isFinite(video.duration) && video.duration < minimumDuration) {
-      status.textContent = "This artwork is shorter than five minutes and cannot be played in the exhibition.";
+      setStatus("This artwork is shorter than five minutes and cannot be played in the exhibition.", true);
       return;
     }
     const requestedVersion = selectionVersion;
     gallerySound.attach(video);
     video.play().catch((error) => {
       if (selectionVersion !== requestedVersion || error.name === "AbortError") return;
-      status.textContent = `Playback could not start: ${error.message}. Press play to try again.`;
+      setStatus(`Playback could not start: ${error.message}. Press play to try again.`, true);
     });
   }
 
@@ -383,18 +384,16 @@ function initExhibition() {
     setVideoSources(video, it.mp4, () => {
       sourceFailed = true;
       video.pause();
-      status.textContent = "This browser could not load the video. Open this page in Microsoft Edge or Chrome.";
+      setStatus("This browser could not load the video. Open this page in Microsoft Edge or Chrome.", true);
     });
     video.load();
     resetInformation();
-    meta.hidden = false;
     replayPending = false;
-    showControls();
     title.textContent = it.title;
     sub.textContent = it.subtitle;
     series.textContent = it.series;
     count.textContent = `${index + 1} / ${items.length}`;
-    status.textContent = "Press play to start the artwork with sound.";
+    setStatus("Press play to start the artwork with sound.");
     updateTimer();
     renderPlaylist();
     if (shouldPlay) play();
@@ -426,67 +425,73 @@ function initExhibition() {
   fullscreenBtn?.addEventListener("click", () => {
     if (stage?.requestFullscreen) {
       stage.requestFullscreen().catch((error) => {
-        status.textContent = `Fullscreen could not be opened: ${error.message}`;
+        setStatus(`Fullscreen could not be opened: ${error.message}`, true);
       });
     } else {
-      status.textContent = "Fullscreen is not supported in this browser.";
+      setStatus("Fullscreen is not supported in this browser.", true);
     }
   });
   video.addEventListener("loadedmetadata", () => {
     updateTimer();
     if (!Number.isFinite(video.duration) || video.duration < minimumDuration) {
       video.pause();
-      status.textContent = "This artwork must be at least five minutes long to play in the exhibition.";
+      setStatus("This artwork must be at least five minutes long to play in the exhibition.", true);
     }
   });
-  video.addEventListener("timeupdate", () => {
-    updateTimer();
-    updateInformation();
-  });
-  video.addEventListener("seeked", updateInformation);
+  video.addEventListener("timeupdate", updateTimer);
   video.addEventListener("play", () => {
     if (replayPending) {
       resetInformation();
       replayPending = false;
     }
-    showControls();
     toggleBtn.textContent = "Ⅱ";
     toggleBtn.setAttribute("aria-label", "Pause artwork");
   });
   video.addEventListener("playing", () => {
     startInformationTimer();
-    status.textContent = video.muted ? "Playing muted." : "Playing synchronized artwork and sound.";
+    setStatus(video.muted ? "Playing muted." : "Playing synchronized artwork and sound.");
   });
   video.addEventListener("waiting", stopInformationTimer);
   video.addEventListener("seeking", stopInformationTimer);
   video.addEventListener("pause", () => {
     stopInformationTimer();
-    showControls();
     toggleBtn.textContent = "▶";
     toggleBtn.setAttribute("aria-label", "Play artwork");
   });
   video.addEventListener("volumechange", () => {
     muteBtn.textContent = video.muted ? "Sound off" : "Sound on";
     muteBtn.setAttribute("aria-label", video.muted ? "Unmute sound" : "Mute sound");
-    if (!video.paused) status.textContent = video.muted ? "Playing muted." : "Playing synchronized artwork and sound.";
+    if (!video.paused) setStatus(video.muted ? "Playing muted." : "Playing synchronized artwork and sound.");
   });
   video.addEventListener("ended", () => {
     stopInformationTimer();
     replayPending = true;
     if (autoChk.checked && Number.isFinite(video.duration) && video.duration >= minimumDuration) next();
-    else status.textContent = "Artwork complete. Press play to replay or select another artwork.";
+    else setStatus("Artwork complete. Press play to replay or select another artwork.");
   });
   video.addEventListener("error", () => {
     stopInformationTimer();
-    showControls();
     sourceFailed = true;
-    status.textContent = "The artwork could not be loaded. Check that the MP4 or WebM file is available and supported.";
+    setStatus("The artwork could not be loaded. Check that the MP4 or WebM file is available and supported.", true);
   });
 
-  stage.addEventListener("pointermove", showControls);
-  stage.addEventListener("pointerdown", showControls);
-  stage.addEventListener("focusin", showControls);
-  controls.addEventListener("focusout", showControls);
+  stage.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "touch") return;
+    pointerOverStage = true;
+    renderOverlays();
+  });
+  stage.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "touch") return;
+    pointerOverStage = false;
+    renderOverlays();
+  });
+  stage.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch" || event.target !== video || !informationExpired) return;
+    touchVisible = !touchVisible;
+    renderOverlays();
+  });
+  stage.addEventListener("focusin", renderOverlays);
+  stage.addEventListener("focusout", () => queueMicrotask(renderOverlays));
   show(false);
 }
 
