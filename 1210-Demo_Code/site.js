@@ -155,6 +155,89 @@ const exhibitionAll = [
   },
 ];
 
+// ---------------------------------------------------------------------------
+// Gallery loudness: even out each soundtrack while it plays, without
+// re-rendering the files. Every video's sound is routed through
+//   compressor (pulls loud passages down; its built-in makeup gain then lifts
+//   the whole signal, so quiet passages come up) -> limiter (catches peaks)
+// using the browser's Web Audio API.
+//
+// Measured on the three soundtracks (400 ms loudness windows):
+//   spread (10th-99th percentile)  Rothko 28 -> 21 dB, Krasner 22 -> 13 dB, Pollock 22 -> 14 dB
+//   contour kept (1.0 = untouched) Rothko 0.83, Krasner 0.60, Pollock 0.75
+//   typical level about 6-7 dB louder; peaks stay at or below -1 dBFS.
+// Contour matters where the visuals follow amplitude. For gentler compression
+// lower the ratio or raise the threshold; for more, do the opposite.
+const LOUDNESS = {
+  compressor: { threshold: -34, knee: 12, ratio: 1.8, attack: 0.05, release: 0.5 },
+  makeupDb: 0,
+  limiter: { threshold: -3, knee: 0, ratio: 20, attack: 0.002, release: 0.15 },
+  outputDb: 0,
+};
+
+function buildLoudnessChain(ctx, settings = LOUDNESS) {
+  const comp = ctx.createDynamicsCompressor();
+  const makeup = ctx.createGain();
+  const limiter = ctx.createDynamicsCompressor();
+  for (const [node, s] of [[comp, settings.compressor], [limiter, settings.limiter]]) {
+    node.threshold.value = s.threshold;
+    node.knee.value = s.knee;
+    node.ratio.value = s.ratio;
+    node.attack.value = s.attack;
+    node.release.value = s.release;
+  }
+  makeup.gain.value = 10 ** (settings.makeupDb / 20);
+  // Web Audio compressors add their own automatic makeup gain, so the final
+  // level is set here (measured so peaks stay below 0 dBFS).
+  const trim = ctx.createGain();
+  trim.gain.value = 10 ** (settings.outputDb / 20);
+  comp.connect(makeup);
+  makeup.connect(limiter);
+  limiter.connect(trim);
+  return { input: comp, output: trim };
+}
+
+const gallerySound = (() => {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const sources = new WeakMap();
+  let ctx = null;
+  let chain = null;
+
+  function wake() {
+    if (ctx && ctx.state !== "running") ctx.resume().catch(() => {});
+  }
+
+  // Call from a click handler (or any time after the visitor has interacted
+  // with the page) before media.play().
+  function attach(media) {
+    if (!Ctx || sources.has(media)) {
+      wake();
+      return;
+    }
+    try {
+      if (!ctx) {
+        ctx = new Ctx();
+        chain = buildLoudnessChain(ctx);
+        chain.output.connect(ctx.destination);
+        // Browsers can suspend audio (tab switch, device change); bring it back.
+        ["pointerdown", "keydown", "touchend"].forEach((type) =>
+          document.addEventListener(type, wake, { capture: true, passive: true }));
+      }
+      const src = ctx.createMediaElementSource(media);
+      src.connect(chain.input);
+      sources.set(media, src);
+    } catch (error) {
+      console.warn("Gallery loudness processing unavailable; playing untreated sound.", error);
+    }
+    wake();
+  }
+
+  return {
+    attach,
+    get state() { return ctx ? ctx.state : "not started"; },   // for checking in the console
+  };
+})();
+
 function mmss(totalSeconds) {
   const seconds = Math.floor(totalSeconds);
   const m = Math.floor(seconds / 60);
@@ -203,6 +286,7 @@ function initExhibition() {
       return;
     }
     const requestedVersion = selectionVersion;
+    gallerySound.attach(video);
     video.play().catch((error) => {
       if (selectionVersion !== requestedVersion || error.name === "AbortError") return;
       status.textContent = `Playback could not start: ${error.message}. Press play to try again.`;
@@ -333,6 +417,7 @@ document.getElementById("stack-expressionism")?.append(...expressionism.map(pane
 document.getElementById("downloads")?.append(...downloads.map(dl));
 document.addEventListener("play", (event) => {
   if (!(event.target instanceof HTMLMediaElement)) return;
+  gallerySound.attach(event.target);   // the videos in the Behavioral Expressionism section, too
   document.querySelectorAll("video, audio").forEach((media) => {
     if (media !== event.target) media.pause();
   });
