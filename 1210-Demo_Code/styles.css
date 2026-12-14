@@ -63,6 +63,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;fon
 .exhibit__title{margin:6px 0 6px;font-size:30px;line-height:1.1}
 .exhibit__sub{margin:0;color:var(--muted)}
 .exhibit__controls{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.exhibit__controls.is-hidden{opacity:0;pointer-events:none}
 .iconbtn{border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);border-radius:12px;padding:8px 12px;font-size:16px;cursor:pointer}
 .iconbtn:hover{border-color:rgba(255,255,255,.18);background:rgba(0,0,0,.45)}
 .exhibit__timer{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}

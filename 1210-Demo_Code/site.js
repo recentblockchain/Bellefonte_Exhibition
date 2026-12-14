@@ -265,6 +265,8 @@ function initExhibition() {
   const playlist = document.getElementById("exhibit-playlist");
   if (!video || !playlist) return;
 
+  const stage = document.querySelector(".exhibit__stage");
+  const controls = document.querySelector(".exhibit__controls");
   const items = exhibitionAll;
   const information = [
     document.querySelector(".exhibit__meta"),
@@ -274,7 +276,9 @@ function initExhibition() {
   let index = 0;
   let selectionVersion = 0;
   let sourceFailed = false;
+  let controlsTimeout;
   const minimumDuration = 300;
+  const informationDuration = 15;
 
   function updateTimer() {
     const duration = Number.isFinite(video.duration) ? video.duration : minimumDuration;
@@ -283,8 +287,18 @@ function initExhibition() {
 
   function updateInformation() {
     information.forEach((element) => {
-      element.hidden = video.currentTime >= 20;
+      element.hidden = video.currentTime >= informationDuration;
     });
+  }
+
+  function showControls() {
+    controls.classList.remove("is-hidden");
+    clearTimeout(controlsTimeout);
+    if (!video.paused) {
+      controlsTimeout = setTimeout(() => {
+        if (!controls.querySelector(":focus-visible")) controls.classList.add("is-hidden");
+      }, informationDuration * 1000);
+    }
   }
 
   function play() {
@@ -346,6 +360,7 @@ function initExhibition() {
     information.forEach((element) => {
       element.hidden = false;
     });
+    showControls();
     title.textContent = it.title;
     sub.textContent = it.subtitle;
     series.textContent = it.series;
@@ -380,7 +395,6 @@ function initExhibition() {
     video.muted = !video.muted;
   });
   fullscreenBtn?.addEventListener("click", () => {
-    const stage = document.querySelector(".exhibit__stage");
     if (stage?.requestFullscreen) {
       stage.requestFullscreen().catch((error) => {
         status.textContent = `Fullscreen could not be opened: ${error.message}`;
@@ -402,6 +416,7 @@ function initExhibition() {
   });
   video.addEventListener("seeked", updateInformation);
   video.addEventListener("play", () => {
+    showControls();
     toggleBtn.textContent = "Ⅱ";
     toggleBtn.setAttribute("aria-label", "Pause artwork");
   });
@@ -409,6 +424,7 @@ function initExhibition() {
     status.textContent = video.muted ? "Playing muted." : "Playing synchronized artwork and sound.";
   });
   video.addEventListener("pause", () => {
+    showControls();
     toggleBtn.textContent = "▶";
     toggleBtn.setAttribute("aria-label", "Play artwork");
   });
@@ -422,10 +438,15 @@ function initExhibition() {
     else status.textContent = "Artwork complete. Press play to replay or select another artwork.";
   });
   video.addEventListener("error", () => {
+    showControls();
     sourceFailed = true;
     status.textContent = "The artwork could not be loaded. Check that the MP4 or WebM file is available and supported.";
   });
 
+  stage.addEventListener("pointermove", showControls);
+  stage.addEventListener("pointerdown", showControls);
+  stage.addEventListener("focusin", showControls);
+  controls.addEventListener("focusout", showControls);
   show(false);
 }
 
