@@ -268,17 +268,18 @@ function initExhibition() {
   const stage = document.querySelector(".exhibit__stage");
   const controls = document.querySelector(".exhibit__controls");
   const items = exhibitionAll;
-  const information = [
-    document.querySelector(".exhibit__meta"),
-    document.querySelector(".exhibit__caption"),
-    mapping,
-  ];
+  const meta = document.querySelector(".exhibit__meta");
+  const information = [document.querySelector(".exhibit__caption"), mapping];
   let index = 0;
   let selectionVersion = 0;
   let sourceFailed = false;
   let controlsTimeout;
+  let informationTimeout;
+  let informationStartedAt = null;
+  let informationRemaining = 10000;
+  let replayPending = false;
   const minimumDuration = 300;
-  const informationDuration = 15;
+  const controlsDuration = 15;
 
   function updateTimer() {
     const duration = Number.isFinite(video.duration) ? video.duration : minimumDuration;
@@ -286,9 +287,37 @@ function initExhibition() {
   }
 
   function updateInformation() {
+    meta.hidden = video.currentTime >= controlsDuration;
+  }
+
+  function resetInformation() {
+    clearTimeout(informationTimeout);
+    informationStartedAt = null;
+    informationRemaining = 10000;
     information.forEach((element) => {
-      element.hidden = video.currentTime >= informationDuration;
+      element.hidden = false;
     });
+  }
+
+  function stopInformationTimer() {
+    if (informationStartedAt === null) return;
+    clearTimeout(informationTimeout);
+    informationRemaining = Math.max(0, informationRemaining - (performance.now() - informationStartedAt));
+    informationStartedAt = null;
+    if (informationRemaining === 0) {
+      information.forEach((element) => {
+        element.hidden = true;
+      });
+    }
+  }
+
+  function startInformationTimer() {
+    if (informationStartedAt !== null || informationRemaining === 0) return;
+    informationStartedAt = performance.now();
+    informationTimeout = setTimeout(() => {
+      stopInformationTimer();
+      startInformationTimer();
+    }, informationRemaining);
   }
 
   function showControls() {
@@ -297,7 +326,7 @@ function initExhibition() {
     if (!video.paused) {
       controlsTimeout = setTimeout(() => {
         if (!controls.querySelector(":focus-visible")) controls.classList.add("is-hidden");
-      }, informationDuration * 1000);
+      }, controlsDuration * 1000);
     }
   }
 
@@ -357,9 +386,9 @@ function initExhibition() {
       status.textContent = "This browser could not load the video. Open this page in Microsoft Edge or Chrome.";
     });
     video.load();
-    information.forEach((element) => {
-      element.hidden = false;
-    });
+    resetInformation();
+    meta.hidden = false;
+    replayPending = false;
     showControls();
     title.textContent = it.title;
     sub.textContent = it.subtitle;
@@ -416,14 +445,22 @@ function initExhibition() {
   });
   video.addEventListener("seeked", updateInformation);
   video.addEventListener("play", () => {
+    if (replayPending) {
+      resetInformation();
+      replayPending = false;
+    }
     showControls();
     toggleBtn.textContent = "Ⅱ";
     toggleBtn.setAttribute("aria-label", "Pause artwork");
   });
   video.addEventListener("playing", () => {
+    startInformationTimer();
     status.textContent = video.muted ? "Playing muted." : "Playing synchronized artwork and sound.";
   });
+  video.addEventListener("waiting", stopInformationTimer);
+  video.addEventListener("seeking", stopInformationTimer);
   video.addEventListener("pause", () => {
+    stopInformationTimer();
     showControls();
     toggleBtn.textContent = "▶";
     toggleBtn.setAttribute("aria-label", "Play artwork");
@@ -434,10 +471,13 @@ function initExhibition() {
     if (!video.paused) status.textContent = video.muted ? "Playing muted." : "Playing synchronized artwork and sound.";
   });
   video.addEventListener("ended", () => {
+    stopInformationTimer();
+    replayPending = true;
     if (autoChk.checked && Number.isFinite(video.duration) && video.duration >= minimumDuration) next();
     else status.textContent = "Artwork complete. Press play to replay or select another artwork.";
   });
   video.addEventListener("error", () => {
+    stopInformationTimer();
     showControls();
     sourceFailed = true;
     status.textContent = "The artwork could not be loaded. Check that the MP4 or WebM file is available and supported.";
