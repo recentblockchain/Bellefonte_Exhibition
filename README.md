@@ -4,7 +4,7 @@ The exhibition and its generated media are in `1210-Demo_Code/`. To view it
 locally, run `python -m http.server 8000 --directory 1210-Demo_Code` and open
 `http://localhost:8000` in a browser with video playback support.
 
-[Open Mindaspace_BF on GitHub Pages](https://recentblockchain.github.io/Bellefonte_Exhibition/1210-Demo_Code/).
+[Open Mindspace_BF on GitHub Pages](https://recentblockchain.github.io/Bellefonte_Exhibition/1210-Demo_Code/).
 Select **Open Exhibition with sound** to start the five-minute artworks with
 their synchronized soundtracks.
 [About the exhibition](https://recentblockchain.github.io/Bellefonte_Exhibition/1210-Demo_Code/about.html)
