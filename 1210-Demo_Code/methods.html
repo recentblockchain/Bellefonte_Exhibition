@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark" />
   <title>Idea, methodology and results | Mindspace_BF</title>
   <meta name="description" content="A detailed guide to the synthetic data, equations, music, images, results and limitations of Mindspace_BF." />
-  <link rel="stylesheet" href="./styles.css?v=20261211-synchronized-exhibition" />
+  <link rel="stylesheet" href="./styles.css?v=20261215-full-names" />
   <style>
     .guide{max-width:1120px;margin:auto;padding:48px 18px 80px}
     .guide h1{font-size:clamp(34px,5vw,56px);line-height:1.08;letter-spacing:-.04em;margin:10px 0}
@@ -168,7 +168,7 @@ section_control(t) = average of scaled values sampled every 0.5 s
         <tr><td><code>AUDIO_RATE</code></td><td>44,100 samples/s</td><td>Sound sampling rate; generated WAVs are stereo.</td></tr>
         <tr><td><code>SATURATION_FROM_AMPLITUDE</code></td><td>True</td><td>Allows note loudness to affect colour saturation where the renderer applies it.</td></tr>
         <tr><td><code>RULES_DIR</code></td><td><code>config</code></td><td>Optional per-composer JSON can replace built-in rules if present.</td></tr>
-        <tr><td>Reverb: Rothko / Krasner / Pollock</td><td>0.32 / 0.12 / 0.28</td><td>Per-piece synthesized-audio reverberation amount.</td></tr>
+        <tr><td>Reverb: Mark Rothko / Lee Krasner / Jackson Pollock</td><td>0.32 / 0.12 / 0.28</td><td>Per-piece synthesized-audio reverberation amount.</td></tr>
       </tbody></table></div>
       <details>
         <summary>All 31 fields in the saved weekly dataset</summary>
@@ -241,11 +241,11 @@ performance = clip(3.5 − 0.01 Burnout − 0.005 CENI
       <h2>5. Music and visual methodology</h2>
       <p>A composer-style module builds sections until the five-minute duration is filled. A section contains notes with an onset time, duration, pitch, velocity, instrument, stereo position and section gain. The generator writes a score CSV and a section log before synthesizing the WAV. The rules are generative interpretations, not recordings or compositions by the named composers.</p>
       <div class="guide__table"><table><thead><tr><th scope="col">Work</th><th scope="col">Composition framework</th><th scope="col">Visual reference and result</th></tr></thead><tbody>
-        <tr><td>Rothko</td><td>Feldman-inspired: sparse cells and changing meters</td><td>Animated geometric heatmap mosaic; rectangular fields, grid lines and intersections</td></tr>
-        <tr><td>Krasner</td><td>Glass-inspired: repeated and additive figures</td><td>Geometric stained-glass lattice; coloured leaf-like shapes and bright outlines</td></tr>
-        <tr><td>Pollock</td><td>Cage-inspired: chance-selected section types</td><td>Fiery neural-network constellation; luminous nodes and connecting strokes</td></tr>
+        <tr><td>Mark Rothko</td><td>Morton Feldman-inspired: sparse cells and changing meters</td><td>Animated geometric heatmap mosaic; rectangular fields, grid lines and intersections</td></tr>
+        <tr><td>Lee Krasner</td><td>Philip Glass-inspired: repeated and additive figures</td><td>Geometric stained-glass lattice; coloured leaf-like shapes and bright outlines</td></tr>
+        <tr><td>Jackson Pollock</td><td>Jackson Pollock-inspired: chance-selected section types</td><td>Fiery neural-network constellation; luminous nodes and connecting strokes</td></tr>
       </tbody></table></div>
-      <p>The values in the controls are mapped linearly to each rule's configured range. For example, the Feldman-inspired rules map rhythm to 52–76 beats per minute and the Glass-inspired rules to 96–152; amplitude also adjusts note velocity and section level. The Cage-inspired rules select among different section types whose tempo and note distributions differ. These ranges are program settings, not measured physiological ranges.</p>
+      <p>The values in the controls are mapped linearly to each rule's configured range. For example, the Morton Feldman-inspired rules map rhythm to 52–76 beats per minute and the Philip Glass-inspired rules to 96–152; amplitude also adjusts note velocity and section level. The Jackson Pollock-inspired rules select among different section types whose tempo and note distributions differ. These ranges are program settings, not measured physiological ranges.</p>
       <details>
         <summary>Musical-event parameters and sound-to-image calculations</summary>
         <p><code>onset_s</code> is the note's start in seconds; <code>dur_s</code> its duration; <code>pitch</code> its MIDI-style pitch; <code>vel</code> its velocity (strength); <code>gain</code> its section-level multiplier; <code>voice</code> and <code>instrument</code> identify the part and timbre; <code>pan</code> places it in stereo; and <code>section</code> identifies the generated section. The section CSV records start, length, kind, tempo, level, source period, three control values, note count and an additional information field.</p>
@@ -262,17 +262,17 @@ sound_rate = clip(prior_note_onsets_in_previous_2_seconds
         <summary>Composer-rule control ranges</summary>
         <p>Each range below is the low-control to high-control range. Pitch-related <code>stress</code> is an alias of the scaled pitch input. MIDI velocity measures note strength; dB is a level setting; a register shift is in semitones. Where a rule says to round, the code converts the interpolated result to an integer. Other fixed preset values, chord choices and instrumentation are in <code>BUILTIN_RULES</code> in the source.</p>
         <div class="guide__table"><table><thead><tr><th scope="col">Framework / control</th><th scope="col">Affected rule and range</th></tr></thead><tbody>
-          <tr><td>Feldman / pitch</td><td>Register shift −12 to 12; minimum chord gap 14 to 7.</td></tr>
-          <tr><td>Feldman / amplitude</td><td>Velocity lower bound 18–48, upper bound 26–74; level −5 to 0 dB.</td></tr>
-          <tr><td>Feldman / rhythm</td><td>Tempo 52–76 BPM; upper events-per-bar bound 1–4; density scale 0.6–1.5; silence probability 0.30–0.04.</td></tr>
-          <tr><td>Glass / pitch</td><td>Register shift −5 to 7; organ brightness 0.25–0.9.</td></tr>
-          <tr><td>Glass / amplitude</td><td>Velocity 38–92; level −7 to 0 dB.</td></tr>
-          <tr><td>Glass / rhythm</td><td>Tempo 96–152 BPM; layers 1–4.</td></tr>
-          <tr><td>Cage / number_piece</td><td>Rhythm sets players 2–5; amplitude sets velocity lower bound 16–40 and upper bound 34–72.</td></tr>
-          <tr><td>Cage / sonatas</td><td>Rhythm sets tempo 66–120; pitch sets range endpoints 30–54 and 72–100; amplitude sets velocity endpoints 24–56 and 48–100.</td></tr>
-          <tr><td>Cage / changes</td><td>Rhythm sets layers 1–4 and speed 0.7–2.2; pitch sets range endpoints 24–50 and 70–106; amplitude sets velocity endpoints 15–45 and 55–110.</td></tr>
-          <tr><td>Cage / ryoanji</td><td>Rhythm sets glide voices 1–3; pitch sets glide-range endpoints 43–60 and 62–84; amplitude sets velocity endpoints 24–40 and 42–76.</td></tr>
-          <tr><td>Cage / silence</td><td>Amplitude sets the upper velocity bound 20–44; the other section rules select duration and number of sounds.</td></tr>
+          <tr><td>Morton Feldman / pitch</td><td>Register shift −12 to 12; minimum chord gap 14 to 7.</td></tr>
+          <tr><td>Morton Feldman / amplitude</td><td>Velocity lower bound 18–48, upper bound 26–74; level −5 to 0 dB.</td></tr>
+          <tr><td>Morton Feldman / rhythm</td><td>Tempo 52–76 BPM; upper events-per-bar bound 1–4; density scale 0.6–1.5; silence probability 0.30–0.04.</td></tr>
+          <tr><td>Philip Glass / pitch</td><td>Register shift −5 to 7; organ brightness 0.25–0.9.</td></tr>
+          <tr><td>Philip Glass / amplitude</td><td>Velocity 38–92; level −7 to 0 dB.</td></tr>
+          <tr><td>Philip Glass / rhythm</td><td>Tempo 96–152 BPM; layers 1–4.</td></tr>
+          <tr><td>Jackson Pollock / number_piece</td><td>Rhythm sets players 2–5; amplitude sets velocity lower bound 16–40 and upper bound 34–72.</td></tr>
+          <tr><td>Jackson Pollock / sonatas</td><td>Rhythm sets tempo 66–120; pitch sets range endpoints 30–54 and 72–100; amplitude sets velocity endpoints 24–56 and 48–100.</td></tr>
+          <tr><td>Jackson Pollock / changes</td><td>Rhythm sets layers 1–4 and speed 0.7–2.2; pitch sets range endpoints 24–50 and 70–106; amplitude sets velocity endpoints 15–45 and 55–110.</td></tr>
+          <tr><td>Jackson Pollock / ryoanji</td><td>Rhythm sets glide voices 1–3; pitch sets glide-range endpoints 43–60 and 62–84; amplitude sets velocity endpoints 24–40 and 42–76.</td></tr>
+          <tr><td>Jackson Pollock / silence</td><td>Amplitude sets the upper velocity bound 20–44; the other section rules select duration and number of sounds.</td></tr>
         </tbody></table></div>
         <p>The section type names are labels for internal generative rules. A preset may contain additional parameters such as meters, voice ranges, probabilities, pattern lengths, instruments, pan, pitch collections and section-duration limits. They govern the details of composition rather than representing extra independent input data.</p>
       </details>
@@ -282,16 +282,16 @@ sound_rate = clip(prior_note_onsets_in_previous_2_seconds
         <div class="guide__table"><table><thead><tr><th scope="col">Setting names</th><th scope="col">What they control</th></tr></thead><tbody>
           <tr><td><code>tempo_bpm</code>, <code>level_db</code>, <code>velocity</code>, <code>register_shift</code></td><td>Basic tempo, audio level, note strength and pitch-register adjustment. Some are changed by the control ranges above.</td></tr>
           <tr><td><code>voices</code>, <code>pool</code>, <code>instrument</code>, <code>range</code>, <code>limits</code>, <code>pan</code>, <code>density</code>, <code>max_notes</code></td><td>Available instruments and parts, their pitch ranges or bounds, stereo placement and activity limits.</td></tr>
-          <tr><td><code>memory_size</code>, <code>silence_prob</code>, <code>recall_prob</code></td><td>Feldman-style memory capacity and probabilities of silence and recalling material.</td></tr>
+          <tr><td><code>memory_size</code>, <code>silence_prob</code>, <code>recall_prob</code></td><td>Morton Feldman-style memory capacity and probabilities of silence and recalling material.</td></tr>
           <tr><td><code>meters</code>, <code>meter_weights</code>, <code>grids</code></td><td>Available rhythmic meters, their relative selection weights and note-time subdivisions.</td></tr>
-          <tr><td><code>cell_bars</code>, <code>events_per_bar</code>, <code>repeats</code>, <code>min_section_q</code>, <code>max_section_q</code></td><td>Feldman-style cell lengths, events, repetitions and section-length limits in quarter-note units.</td></tr>
-          <tr><td><code>field_size</code>, <code>field_root_bias</code>, <code>field_gap_prob</code>, <code>min_chord_gap</code>, <code>sustain_curve</code></td><td>Feldman-style pitch-field size, root preference, gaps, separation and note sustain.</td></tr>
+          <tr><td><code>cell_bars</code>, <code>events_per_bar</code>, <code>repeats</code>, <code>min_section_q</code>, <code>max_section_q</code></td><td>Morton Feldman-style cell lengths, events, repetitions and section-length limits in quarter-note units.</td></tr>
+          <tr><td><code>field_size</code>, <code>field_root_bias</code>, <code>field_gap_prob</code>, <code>min_chord_gap</code>, <code>sustain_curve</code></td><td>Morton Feldman-style pitch-field size, root preference, gaps, separation and note sustain.</td></tr>
           <tr><td><code>mutation_prob</code>, <code>accumulate_prob</code>, <code>max_mutations</code>, <code>mutations</code></td><td>Probabilities, limits and relative weights for changing a repeated musical cell.</td></tr>
-          <tr><td><code>density_scale</code>, <code>layers</code>, <code>organ_brightness</code></td><td>Event density, number of musical layers and the Glass-style organ timbre setting.</td></tr>
-          <tr><td><code>key_follow_prob</code>, <code>figure_len</code>, <code>shapes</code>, <code>stage_repeats</code>, <code>additive_start</code></td><td>Glass-style key-following chance, figure lengths and shapes, repeated stages and additive starting length.</td></tr>
-          <tr><td><code>processes</code>, <code>bass_step_q</code>, <code>min_section_s</code>, <code>max_section_s</code>, <code>progressions</code></td><td>Glass-style figure-process weights, bass spacing, section-duration bounds and named chord sequences with tension settings.</td></tr>
-          <tr><td><code>preparation</code>, <code>persist_sections</code>, <code>affinity</code>, <code>stroke_response</code>, <code>personalities</code></td><td>Cage-style preparation choices, section persistence, selection-affinity coefficients, response settings and named section rule groups.</td></tr>
-          <tr><td><code>lengths</code>, <code>players</code>, <code>bracket_s</code>, <code>rest_prob</code>, <code>gap_s</code></td><td>Cage-style section durations, player count, timing brackets, chance of rests and available gaps.</td></tr>
+          <tr><td><code>density_scale</code>, <code>layers</code>, <code>organ_brightness</code></td><td>Event density, number of musical layers and the Philip Glass-style organ timbre setting.</td></tr>
+          <tr><td><code>key_follow_prob</code>, <code>figure_len</code>, <code>shapes</code>, <code>stage_repeats</code>, <code>additive_start</code></td><td>Philip Glass-style key-following chance, figure lengths and shapes, repeated stages and additive starting length.</td></tr>
+          <tr><td><code>processes</code>, <code>bass_step_q</code>, <code>min_section_s</code>, <code>max_section_s</code>, <code>progressions</code></td><td>Philip Glass-style figure-process weights, bass spacing, section-duration bounds and named chord sequences with tension settings.</td></tr>
+          <tr><td><code>preparation</code>, <code>persist_sections</code>, <code>affinity</code>, <code>stroke_response</code>, <code>personalities</code></td><td>Jackson Pollock-style preparation choices, section persistence, selection-affinity coefficients, response settings and named section rule groups.</td></tr>
+          <tr><td><code>lengths</code>, <code>players</code>, <code>bracket_s</code>, <code>rest_prob</code>, <code>gap_s</code></td><td>Jackson Pollock-style section durations, player count, timing brackets, chance of rests and available gaps.</td></tr>
           <tr><td><code>proportions</code>, <code>max_seconds</code>, <code>gamut_range</code>, <code>gamut_size</code>, <code>rhythms</code>, <code>lh_prob</code>, <code>variation_weights</code></td><td>Sonata-style structural proportions, maximum length, pitch selection, rhythmic patterns, left-hand chance and variation weights.</td></tr>
           <tr><td><code>speed</code>, <code>silence_share</code>, <code>durations</code></td><td>Changes-style speed multiplier, proportion of silence and available note lengths.</td></tr>
           <tr><td><code>glide_voices</code>, <code>glide_instruments</code>, <code>glide_range</code>, <code>glide_s</code>, <code>pulse_s</code>, <code>pulse_pitch</code>, <code>pulse_velocity</code></td><td>Ryoanji-style gliding voices and instruments, pitch and duration ranges, and pulse timing, pitch and strength.</td></tr>
@@ -313,9 +313,9 @@ sound_rate = clip(prior_note_onsets_in_previous_2_seconds
         <tr><td>All three MP4s</td><td>300 seconds each; 1920 × 1080; 24 fps</td><td>Each checked file contains H.264 video and AAC stereo audio.</td></tr>
       </tbody></table></div>
       <div class="guide__table"><table><thead><tr><th scope="col">Work</th><th scope="col">Notes in saved score</th><th scope="col">Generated sections</th><th scope="col">Section tempo range</th></tr></thead><tbody>
-        <tr><td>Rothko</td><td>1,054</td><td>16</td><td>52–76 BPM</td></tr>
-        <tr><td>Krasner</td><td>2,845</td><td>11</td><td>96–152 BPM</td></tr>
-        <tr><td>Pollock</td><td>786</td><td>8</td><td>60–116 BPM</td></tr>
+        <tr><td>Mark Rothko</td><td>1,054</td><td>16</td><td>52–76 BPM</td></tr>
+        <tr><td>Lee Krasner</td><td>2,845</td><td>11</td><td>96–152 BPM</td></tr>
+        <tr><td>Jackson Pollock</td><td>786</td><td>8</td><td>60–116 BPM</td></tr>
       </tbody></table></div>
       <p>BPM is beats per minute. Counts are rows in each saved score and section file; they do not measure artistic quality or listener response.</p>
       <details>
@@ -333,16 +333,16 @@ sound_rate = clip(prior_note_onsets_in_previous_2_seconds
         </tbody></table></div>
       </details>
       <div class="guide__art">
-        <figure class="guide__card"><img src="./mindscape_outputs/research_rothko.jpg" loading="lazy" width="960" height="540" alt="Rothko-inspired output with vivid rectangular colour fields and fine white grid lines." /><figcaption><h3>Rothko</h3>Figure 2. A frame from the heat-mosaic piece.</figcaption></figure>
-        <figure class="guide__card"><img src="./mindscape_outputs/research_krasner.jpg" loading="lazy" width="960" height="540" alt="Krasner-inspired output with a multicoloured geometric stained-glass lattice." /><figcaption><h3>Krasner</h3>Figure 3. A frame from the stained-glass piece.</figcaption></figure>
-        <figure class="guide__card"><img src="./mindscape_outputs/research_pollock.jpg" loading="lazy" width="960" height="540" alt="Pollock-inspired output with glowing nodes and lines over a dark constellation." /><figcaption><h3>Pollock</h3>Figure 4. A frame from the constellation piece.</figcaption></figure>
+        <figure class="guide__card"><img src="./mindscape_outputs/research_rothko.jpg" loading="lazy" width="960" height="540" alt="Mark Rothko-inspired output with vivid rectangular colour fields and fine white grid lines." /><figcaption><h3>Mark Rothko</h3>Figure 2. A frame from the heat-mosaic piece.</figcaption></figure>
+        <figure class="guide__card"><img src="./mindscape_outputs/research_krasner.jpg" loading="lazy" width="960" height="540" alt="Lee Krasner-inspired output with a multicoloured geometric stained-glass lattice." /><figcaption><h3>Lee Krasner</h3>Figure 3. A frame from the stained-glass piece.</figcaption></figure>
+        <figure class="guide__card"><img src="./mindscape_outputs/research_pollock.jpg" loading="lazy" width="960" height="540" alt="Jackson Pollock-inspired output with glowing nodes and lines over a dark constellation." /><figcaption><h3>Jackson Pollock</h3>Figure 4. A frame from the constellation piece.</figcaption></figure>
       </div>
       <p>These are midpoint stills from the generated works. The moving versions and their soundtracks are on the <a href="./index.html#exhibition">separate exhibition page</a>; its downloads include the source data and score files.</p>
     </section>
 
     <section id="discussion">
       <h2>7. Discussion, verification and limitations</h2>
-      <p>The exam-week peaks in Figure 1 are expected because the simulation explicitly adds exam-related terms to inputs and stress. Similarly, the burnout update carries the prior value forward. The figure therefore illustrates the <em>assumptions of the model</em>; it cannot demonstrate that real exam periods cause these effects. Krasner has more notes in this run because the composition rules and generated sections differ; that count is not evidence that any style is more effective.</p>
+      <p>The exam-week peaks in Figure 1 are expected because the simulation explicitly adds exam-related terms to inputs and stress. Similarly, the burnout update carries the prior value forward. The figure therefore illustrates the <em>assumptions of the model</em>; it cannot demonstrate that real exam periods cause these effects. Lee Krasner has more notes in this run because the composition rules and generated sections differ; that count is not evidence that any style is more effective.</p>
       <div class="guide__table"><table><thead><tr><th scope="col">Check</th><th scope="col">What was checked</th><th scope="col">What remains unknown</th></tr></thead><tbody>
         <tr><td>Data and controls</td><td>Row counts and weekly means were recomputed from the saved CSV. CLI reconstructed from rounded CSV inputs differed by at most 0.000362. Section controls matched recomputed weekly controls within 0.0005, reflecting logged rounding.</td><td>These checks do not prove the assumptions are realistic or validate all possible inputs.</td></tr>
         <tr><td>Artifacts</td><td>Score and section rows were counted; WAV headers and the MP4 duration, video and audio streams were inspected.</td><td>No listener study or formal perceptual evaluation is reported.</td></tr>
