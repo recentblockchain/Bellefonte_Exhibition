@@ -111,7 +111,7 @@ const expressionism = [
     mp4: "behavioral_expressionism_pollock.mp4",
     wav: "behavioral_expressionism_pollock.wav",
     scoreCsv: "behavioral_expressionism_pollock_score.csv",
-    composer: "Jackson Pollock",
+    composer: "John Cage",
     reference: "Fiery Neural Network Constellation",
     thumbs: ["behavioral_expressionism_pollock_mid.png", "behavioral_expressionism_pollock_end.png"],
   },
