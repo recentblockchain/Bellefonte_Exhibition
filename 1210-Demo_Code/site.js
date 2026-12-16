@@ -89,7 +89,7 @@ function dl({ title, file }) {
 
 const expressionism = [
   {
-    name: "Mark Rothko",
+    name: "Rothko",
     mp4: "behavioral_expressionism_rothko.mp4",
     wav: "behavioral_expressionism_rothko.wav",
     scoreCsv: "behavioral_expressionism_rothko_score.csv",
@@ -98,7 +98,7 @@ const expressionism = [
     thumbs: ["behavioral_expressionism_rothko_mid.png", "behavioral_expressionism_rothko_end.png"],
   },
   {
-    name: "Lee Krasner",
+    name: "Krasner",
     mp4: "behavioral_expressionism_krasner.mp4",
     wav: "behavioral_expressionism_krasner.wav",
     scoreCsv: "behavioral_expressionism_krasner_score.csv",
@@ -107,7 +107,7 @@ const expressionism = [
     thumbs: ["behavioral_expressionism_krasner_mid.png", "behavioral_expressionism_krasner_end.png"],
   },
   {
-    name: "Jackson Pollock",
+    name: "Pollock",
     mp4: "behavioral_expressionism_pollock.mp4",
     wav: "behavioral_expressionism_pollock.wav",
     scoreCsv: "behavioral_expressionism_pollock_score.csv",
@@ -128,7 +128,7 @@ const downloads = [
 const exhibitionAll = [
   {
     group: "expressionism",
-    title: "Mark Rothko",
+    title: "Rothko",
     subtitle: "Behavioral Expressionism · 5-minute data-sound-image composition",
     series: "MARK ROTHKO · ORIGINAL SYNTHETIC ART",
     file: "behavioral_expressionism_rothko_mid.png",
@@ -137,7 +137,7 @@ const exhibitionAll = [
   },
   {
     group: "expressionism",
-    title: "Lee Krasner",
+    title: "Krasner",
     subtitle: "Behavioral Expressionism · 5-minute data-sound-image composition",
     series: "LEE KRASNER · ORIGINAL SYNTHETIC ART",
     file: "behavioral_expressionism_krasner_mid.png",
@@ -146,7 +146,7 @@ const exhibitionAll = [
   },
   {
     group: "expressionism",
-    title: "Jackson Pollock",
+    title: "Pollock",
     subtitle: "Behavioral Expressionism · 5-minute data-sound-image composition",
     series: "JACKSON POLLOCK · ORIGINAL SYNTHETIC ART",
     file: "behavioral_expressionism_pollock_mid.png",
