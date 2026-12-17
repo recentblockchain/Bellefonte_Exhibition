@@ -23,11 +23,14 @@ a:hover{color:white}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.95em}
 
 .top{position:sticky;top:0;z-index:5;background:rgba(7,10,16,.75);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.top__inner{max-width:1120px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:16px;justify-content:space-between}
+.top__inner{max-width:1120px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;gap:8px 16px;justify-content:space-between;flex-wrap:wrap}
 .brand{font-weight:700;letter-spacing:.4px}
 .nav{display:flex;gap:14px;flex-wrap:wrap}
 .nav a{color:var(--muted)}
 .nav a:hover{color:var(--text)}
+.tagline{flex-basis:100%;color:var(--muted);font-size:13px;line-height:1.4;text-align:center}
+.tagline a{color:var(--text);text-decoration:underline;text-decoration-color:rgba(56,189,248,.55);text-underline-offset:3px}
+.tagline a:hover{color:white;text-decoration-color:var(--accent2)}
 
 .hero{padding:64px 0 22px}
 .hero__inner{max-width:1120px;margin:0 auto;padding:0 18px}
